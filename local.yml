@@ -1,0 +1,14 @@
+services:
+  db:
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+  webserver:
+    extra_hosts:
+      - "moodle-provider.test:host-gateway"
+      - "moodle-consumer.test:host-gateway"
+    volumes:
+      - moodledata:/var/www/moodledata
+
+volumes:
+  dbdata:
+  moodledata:
