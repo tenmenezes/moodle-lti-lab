@@ -1,3 +1,4 @@
 local.yml
 /moodle/
 state/
+moodle-lti-state*.tar.gz*
