@@ -3,11 +3,16 @@ services:
     volumes:
       - dbdata:/var/lib/postgresql/data
   webserver:
+    environment:
+      MOODLE_DOCKER_SSL: "${MOODLE_DOCKER_SSL:-0}"
     extra_hosts:
       - "moodle-provider.test:host-gateway"
       - "moodle-consumer.test:host-gateway"
     volumes:
       - moodledata:/var/www/moodledata
+      - ./assets/caddy/certs/lab.crt:/usr/local/share/ca-certificates/moodle-lti-lab.crt:ro
+      - ./assets/caddy/webserver-entrypoint.sh:/usr/local/bin/moodle-lti-entrypoint.sh:ro
+    entrypoint: ["/bin/bash", "/usr/local/bin/moodle-lti-entrypoint.sh"]
 
 volumes:
   dbdata:

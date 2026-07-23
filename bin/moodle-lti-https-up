@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+basedir="$(cd "$(dirname "$0")/.." && pwd -P)"
+certsdir="${basedir}/assets/caddy/certs"
+
+if [[ ! -f "${certsdir}/lab.crt" || ! -f "${certsdir}/lab.key" ]]; then
+  echo "Generating local TLS certificate..."
+  openssl req -x509 -newkey rsa:2048 -sha256 -nodes -days 825 \
+    -keyout "${certsdir}/lab.key" \
+    -out "${certsdir}/lab.crt" \
+    -subj "/CN=moodle-lti-lab/O=Moodle LTI Lab/C=BR" \
+    -addext "subjectAltName=DNS:moodle-provider.test,DNS:moodle-consumer.test,DNS:localhost,IP:127.0.0.1"
+fi
+
+cd "${basedir}"
+docker compose -f https-proxy.yml up -d
+echo "HTTPS proxy ready:"
+echo "  https://moodle-provider.test"
+echo "  https://moodle-consumer.test"

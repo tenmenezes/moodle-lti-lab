@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+basedir="$(cd "$(dirname "$0")/.." && pwd -P)"
+script="${basedir}/bin/migrate-lti-https-urls.php"
+
+for container in moodle_provider-webserver-1 moodle_consumer-webserver-1; do
+  docker cp "${script}" "${container}:/tmp/migrate-lti-https-urls.php"
+  docker exec "${container}" php /tmp/migrate-lti-https-urls.php
+done

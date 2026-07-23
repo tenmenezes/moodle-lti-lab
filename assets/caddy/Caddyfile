@@ -1,0 +1,20 @@
+{
+	auto_https off
+	admin off
+}
+
+moodle-provider.test {
+	tls /certs/lab.crt /certs/lab.key
+	reverse_proxy host.docker.internal:8001
+	header {
+		Strict-Transport-Security "max-age=31536000"
+	}
+}
+
+moodle-consumer.test {
+	tls /certs/lab.crt /certs/lab.key
+	reverse_proxy host.docker.internal:8002
+	header {
+		Strict-Transport-Security "max-age=31536000"
+	}
+}

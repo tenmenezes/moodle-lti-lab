@@ -36,14 +36,26 @@ if (strpos($_SERVER['HTTP_HOST'], '.gitpod.io') !== false) {
     if (!empty(getenv('MOODLE_DOCKER_WEB_HOST'))) {
         $host = getenv('MOODLE_DOCKER_WEB_HOST');
     }
-    $CFG->wwwroot   = "http://{$host}";
-    $port = getenv('MOODLE_DOCKER_WEB_PORT');
-    if (!empty($port)) {
-        // Extract port in case the format is bind_ip:port.
-        $parts = explode(':', $port);
-        $port = end($parts);
-        if ((string)(int)$port === (string)$port) { // Only if it's int value.
-            $CFG->wwwroot .= ":{$port}";
+
+    // LTI 1.3 needs HTTPS so SameSite=None; Secure session cookies survive the OIDC form_post.
+    // When MOODLE_DOCKER_SSL=1, Apache still serves HTTP and a local reverse proxy terminates TLS.
+    $usessl = !empty(getenv('MOODLE_DOCKER_SSL'));
+    $scheme = $usessl ? 'https' : 'http';
+    $CFG->wwwroot = "{$scheme}://{$host}";
+
+    if ($usessl) {
+        $CFG->sslproxy = true;
+        $CFG->cookiesecure = true;
+        // Do not append the internal HTTP publish port to public HTTPS wwwroot.
+    } else {
+        $port = getenv('MOODLE_DOCKER_WEB_PORT');
+        if (!empty($port)) {
+            // Extract port in case the format is bind_ip:port.
+            $parts = explode(':', $port);
+            $port = end($parts);
+            if ((string)(int)$port === (string)$port) { // Only if it's int value.
+                $CFG->wwwroot .= ":{$port}";
+            }
         }
     }
 }
